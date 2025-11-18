@@ -1,0 +1,26 @@
+{
+  "name": "projeto_ia_entrevista",
+  "version": "1.0.0",
+  "description": "Backend da API para o simulador de entrevistas com IA (TCC)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "node",
+    "express",
+    "mongodb",
+    "mongoose",
+    "ia",
+    "entrevista"
+  ],
+  "author": "Gabriel Crepaldi",
+  "license": "ISC",
+  "dependencies": {
+    "body-parser": "^1.20.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2",
+    "mongoose": "^8.19.2"
+  }
+}
