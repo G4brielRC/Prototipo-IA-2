@@ -6,51 +6,51 @@ const mongoose = require('mongoose');
 const UsuarioSchema = new mongoose.Schema({
     nome: { type: String, required: true },
     email: { type: String, required: true, unique: true },
-    senha: { type: String, required: true }, // Em um projeto real, a senha deve ser hasheada
+    senha: { type: String, required: true },
     cargo_inferido: String,
     nivel_inferido: String,
-    nivel_confianca: Number,
-    entrevistas_passadas: { type: Number, default: 0 },
-    entrevistas_contratado: { type: Number, default: 0 },
-    nivel_conversacao: String,
+    entrevistas_passadas: { type: Number, default: 0 }, //  conta entrevistas
+    desempenho_medio: { type: Number, default: 0 },    //  média das notas
+    data_criacao: { type: Date, default: Date.now }
+    
+});
+
+// Tabela de Entrevistas - SUPER SIMPLIFICADA
+const EntrevistaSchema = new mongoose.Schema({
+    usuario_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+    cargo_entrevista: { type: String, default: "A ser detectado" },
+    nivel_entrevista: { type: String, default: "A ser atribuído" },
+    data_inicio: { type: Date, default: Date.now },
+    data_fim: Date,
+    status: {
+        type: String,
+        default: "em_andamento",
+        enum: ["em_andamento", "finalizada", "cancelada"]
+    }
+});
+
+// Tabela de Interações
+const InteracaoEntrevistaSchema = new mongoose.Schema({
+    entrevista_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Entrevista', required: true },
+    autor: { type: String, required: true },
+    mensagem: { type: String, required: true },
+    timestamp: { type: Date, default: Date.now }
+});
+
+// Tabela de Feedbacks - TODOS OS DETALHES AQUI
+const FeedbackSchema = new mongoose.Schema({
+    usuario_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
+    entrevista_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Entrevista', required: true },
+    cargo: { type: String, required: true },
+    nivel: { type: String, required: true },
+    nota: { type: String, required: true },
+    pontos_fortes: { type: String, required: true },
+    pontos_melhoria: { type: String, required: true },
+    avaliacao_completa: { type: String, required: true },
     data_criacao: { type: Date, default: Date.now }
 });
 
-// Tabela de Entrevistas (Collection: entrevistas)
-const EntrevistaSchema = new mongoose.Schema({
-    usuario_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
-    cargo_entrevista: { type: String, required: true },
-    nivel_entrevista: { type: String, required: true },
-    data_inicio: { type: Date, default: Date.now },
-    data_fim: Date,
-    duracao_minutos: Number,
-    nota_final: Number,
-    avaliacao_final: String,
-    pontos_fortes: String,
-    pontos_melhoria: String,
-});
-
-// Tabela de Interações de Entrevista (Collection: interacoes_entrevista)
-const InteracaoEntrevistaSchema = new mongoose.Schema({
-    entrevista_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Entrevista', required: true },
-    tipo: { type: String, required: true }, // 'pergunta_ia', 'resposta_usuario', 'feedback_ia'
-    conteudo: { type: String, required: true },
-    timestamp: { type: Date, default: Date.now },
-    analise_sentimento: String,
-    pontuacao_resposta: Number,
-});
-
-// Tabela de Currículos (Collection: curriculos)
-const CurriculoSchema = new mongoose.Schema({
-    usuario_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
-    conteudo_texto: { type: String, required: true },
-    arquivo_path: String,
-    data_upload: { type: Date, default: Date.now },
-    habilidades_extraidas: String,
-    experiencia_anos: Number,
-});
-
-// Tabela de Refresh Tokens (Collection: refresh_tokens)
+// Tabela de Refresh Tokens
 const RefreshTokenSchema = new mongoose.Schema({
     usuario_id: { type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true },
     token: { type: String, required: true, unique: true },
@@ -62,13 +62,13 @@ const RefreshTokenSchema = new mongoose.Schema({
 const Usuario = mongoose.model('Usuario', UsuarioSchema, 'usuarios');
 const Entrevista = mongoose.model('Entrevista', EntrevistaSchema, 'entrevistas');
 const InteracaoEntrevista = mongoose.model('InteracaoEntrevista', InteracaoEntrevistaSchema, 'interacoes_entrevista');
-const Curriculo = mongoose.model('Curriculo', CurriculoSchema, 'curriculos');
+const Feedback = mongoose.model('Feedback', FeedbackSchema, 'feedbacks');
 const RefreshToken = mongoose.model('RefreshToken', RefreshTokenSchema, 'refresh_tokens');
 
 module.exports = {
     Usuario,
     Entrevista,
     InteracaoEntrevista,
-    Curriculo,
+    Feedback,
     RefreshToken
 };
